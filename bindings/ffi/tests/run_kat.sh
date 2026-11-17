@@ -36,8 +36,8 @@ SIG_DIGEST=$(field sig_shake256_32)
 SIG_HEAD=$(field sig_head_64_hex)
 SIG_TAIL=$(field sig_tail_64_hex)
 
-cargo build --release -p dregg-sig-ffi --lib
-cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > bindings/ffi/include/dregg_sig.h
+CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/ffi/Cargo.toml --lib
+CARGO_TARGET_DIR=target cargo run --release -q --manifest-path bindings/ffi/Cargo.toml --bin dregg-sig-header > bindings/ffi/include/dregg_sig.h
 
 cc -O2 -Wall -Wextra -Werror \
     -I bindings/ffi/include \

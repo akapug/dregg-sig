@@ -13,7 +13,7 @@ cd "$ROOT"
 OUT=${OUT:-target/python}
 mkdir -p "$OUT"
 
-cargo build --release -p dregg-sig-python --lib
+CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/python/Cargo.toml --lib
 
 SUFFIX=$(python3 -c "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))")
 cp target/release/libdregg_sig.so "$OUT/dregg_sig$SUFFIX"

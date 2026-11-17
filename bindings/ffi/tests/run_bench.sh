@@ -13,8 +13,8 @@ ITERS=${1:-3}
 OUT=${OUT:-target/ffi-kat}
 mkdir -p "$OUT"
 
-cargo build --release -p dregg-sig-ffi --lib
-cargo build --release -p dregg-sig-ffi --bin dregg-sig-native-bench
+CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/ffi/Cargo.toml --lib
+CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/ffi/Cargo.toml --bin dregg-sig-native-bench
 
 cc -O2 -Wall -Wextra -Werror -I bindings/ffi/include bindings/ffi/tests/bench.c \
     target/release/libdregg_sig_ffi.a -lpthread -ldl -lm -o "$OUT/bench"
