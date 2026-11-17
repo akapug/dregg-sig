@@ -14,7 +14,9 @@ package dreggsig
 
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../bindings/ffi/include
-#cgo LDFLAGS: -L${SRCDIR}/../../target/release -ldregg_sig_ffi -lpthread -ldl -lm
+// Link the static archive by full path: the cdylib beside it would otherwise be chosen and
+// then need a runtime search path the test binary does not have.
+#cgo LDFLAGS: ${SRCDIR}/../../target/release/libdregg_sig_ffi.a -lpthread -ldl -lm
 #include <stdlib.h>
 #include "dregg_sig.h"
 */
