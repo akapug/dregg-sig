@@ -310,17 +310,17 @@ pub unsafe extern "C" fn dregg_sig_sign(
 /// Every pointer must be null or valid for the length given beside it.
 #[no_mangle]
 pub unsafe extern "C" fn dregg_sig_shake256_32(
-    input: *const u8,
-    input_len: usize,
+    data: *const u8,
+    data_len: usize,
     out: *mut u8,
     out_len: usize,
     written: *mut usize,
 ) -> c_int {
     guard(|| {
-        let Some(input) = (unsafe { input(input, input_len) }) else {
+        let Some(data) = (unsafe { input(data, data_len) }) else {
             return DREGG_SIG_ERR_NULL_POINTER;
         };
-        let digest = api::shake256_32(input);
+        let digest = api::shake256_32(data);
         unsafe { emit(&digest, out, out_len, written) }
     })
 }
