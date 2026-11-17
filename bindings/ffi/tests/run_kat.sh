@@ -9,7 +9,7 @@
 # Run from the repository root.
 set -eu
 
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$ROOT"
 
 KAT=tests/kat_vectors.json
