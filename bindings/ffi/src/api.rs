@@ -47,6 +47,38 @@ pub const MAX_SIG_BYTES: usize = 49_856;
 /// FIPS 205 context-string limit.
 pub const MAX_CTX_BYTES: usize = FIPS205_MAX_CTX_LEN;
 
+/// An owned byte buffer holding secret material, overwritten with zeros when dropped.
+///
+/// `SlhSecretKey::to_bytes` returns a plain `Vec<u8>`; every copy of a secret key or seed this
+/// crate makes lives in one of these, so no copy outlives its call unwiped on any path,
+/// including an error return or a caught panic.
+pub struct SecretBytes(Vec<u8>);
+
+impl SecretBytes {
+    /// Take ownership of `v`; it is wiped when the returned value drops.
+    pub fn new(v: Vec<u8>) -> Self {
+        SecretBytes(v)
+    }
+
+    /// Copy `s` into a new wiping buffer.
+    pub fn copy_from(s: &[u8]) -> Self {
+        SecretBytes(s.to_vec())
+    }
+}
+
+impl core::ops::Deref for SecretBytes {
+    type Target = [u8];
+    fn deref(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl Drop for SecretBytes {
+    fn drop(&mut self) {
+        wipe_bytes(&mut self.0);
+    }
+}
+
 /// Resolve a parameter-set identifier to its parameters.
 pub fn params(id: u32) -> Option<Fips205Params> {
     Some(match id {
@@ -90,30 +122,28 @@ fn map_err(e: Fips205Error) -> i32 {
 /// Generate a keypair from explicit `(SK.seed, SK.prf, PK.seed)` components.
 ///
 /// Returns `(secret_key, public_key)` as canonical byte strings: `4*n` and `2*n` bytes.
-/// The secret key is wiped before it is returned to the caller's ownership.
+/// The `SlhSecretKey` is wiped on drop inside this call; the returned secret-key bytes are a
+/// [`SecretBytes`], wiped when the caller drops them.
 pub fn keygen(
     id: u32,
     sk_seed: &[u8],
     sk_prf: &[u8],
     pk_seed: &[u8],
-) -> Result<(Vec<u8>, Vec<u8>), i32> {
+) -> Result<(SecretBytes, Vec<u8>), i32> {
     let p = params(id).ok_or(ERR_INVALID_PARAM)?;
     let n = p.n;
     if sk_seed.len() != n || sk_prf.len() != n || pk_seed.len() != n {
         return Err(ERR_INVALID_LENGTH);
     }
     let (sk, pk) = slh_keygen_internal(&p, sk_seed, sk_prf, pk_seed).map_err(map_err)?;
-    let mut sk_bytes = sk.to_bytes();
-    let pk_bytes = pk.to_bytes();
-    // `sk` is dropped (and wiped) here; the returned copy is the caller's to wipe.
-    Ok((core::mem::take(&mut sk_bytes), pk_bytes))
+    Ok((SecretBytes::new(sk.to_bytes()), pk.to_bytes()))
 }
 
 /// Generate a keypair from one master seed (`SHAKE256(seed, 3*n)` expansion).
-pub fn keygen_from_seed(id: u32, master_seed: &[u8]) -> Result<(Vec<u8>, Vec<u8>), i32> {
+pub fn keygen_from_seed(id: u32, master_seed: &[u8]) -> Result<(SecretBytes, Vec<u8>), i32> {
     let p = params(id).ok_or(ERR_INVALID_PARAM)?;
     let (sk, pk) = slh_keygen_from_seed(&p, master_seed).map_err(map_err)?;
-    Ok((sk.to_bytes(), pk.to_bytes()))
+    Ok((SecretBytes::new(sk.to_bytes()), pk.to_bytes()))
 }
 
 /// Derive the public key from a canonical secret key.

@@ -11,6 +11,7 @@ after `sh bindings/python/tests/build.sh` has put the extension on `PYTHONPATH`.
 import json
 import os
 import pathlib
+import sys
 import threading
 import time
 
@@ -93,34 +94,55 @@ def test_errors_are_exceptions_not_panics():
         dregg_sig.sign("128f", b"x" * 64, b"m", b"c" * 256)
 
 
-def test_gil_is_released_during_sign():
-    """A second thread must make progress while a signature is being computed.
+def _ran_during(call):
+    """Whether a second thread made progress in the middle of `call`.
 
-    The counter thread increments a Python-level integer in a tight loop. If the GIL were
-    held for the whole of `sign`, it could not run at all during the call.
+    The spinner records a timestamp on every pass. A call that holds the GIL blocks the spinner
+    for its whole duration, so no timestamp can fall in the middle half of the call; one that
+    releases it lets the spinner run throughout. Counting ticks across the whole call is not
+    enough: the interpreter hands the GIL to a waiting thread just before and just after a
+    long call, so a held GIL still shows progress at the edges. The switch interval is
+    shortened so those edge slices are far shorter than the window.
     """
-    sk, _pk = dregg_sig.keygen(
-        "128f", h(V["sk_seed_hex"]), h(V["sk_prf_hex"]), h(V["pk_seed_hex"])
-    )
-    msg = b"gil-release-probe"
-
+    stamps = []
     stop = threading.Event()
-    ticks = [0]
 
     def spin():
         while not stop.is_set():
-            ticks[0] += 1
+            stamps.append(time.perf_counter())
 
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(1e-4)
     t = threading.Thread(target=spin)
     t.start()
     try:
-        time.sleep(0.05)
-        before = ticks[0]
-        dregg_sig.sign("128f", sk, msg)
-        during = ticks[0] - before
+        time.sleep(0.02)
+        t0 = time.perf_counter()
+        call()
+        t1 = time.perf_counter()
     finally:
         stop.set()
         t.join()
+        sys.setswitchinterval(old)
+    lo = t0 + 0.25 * (t1 - t0)
+    hi = t0 + 0.75 * (t1 - t0)
+    return any(lo < s < hi for s in stamps)
 
-    # A held GIL would leave `during` at zero. Any real progress proves the release.
-    assert during > 0, "the counter thread made no progress during sign: the GIL was held"
+
+def test_the_gil_probe_can_fail():
+    """Control: a call that holds the GIL must read as no progress, or the probe proves nothing."""
+    assert not _ran_during(lambda: sum(range(20_000_000)))
+
+
+def test_gil_is_released_during_sign():
+    """A second thread must make progress while a signature is being computed."""
+    sk, _pk = dregg_sig.keygen_from_seed("128s", b"gil-release-probe-seed")
+    assert _ran_during(lambda: dregg_sig.sign("128s", sk, b"gil-release-probe")), (
+        "the spinner made no progress during sign: the GIL was held"
+    )
+
+
+def test_shake256_matches_the_keccak_vectors():
+    k = KAT["keccak"]
+    assert dregg_sig.shake256_32(b"") == h(k["shake256_empty_32"])
+    assert dregg_sig.shake256_32(b"abc") == h(k["shake256_abc_32"])

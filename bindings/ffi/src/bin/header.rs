@@ -19,7 +19,8 @@ fn main() {
          * Conventions:\n\
          *   - the caller owns every buffer; this library never allocates for you;\n\
          *   - every length is explicit, and every output length is reported back through\n\
-         *     a `size_t *written` out-parameter even when the call fails;\n\
+         *     a `size_t *written` out-parameter, also when the buffer is too small;\n\
+         *   - output buffers must not overlap any input buffer or each other;\n\
          *   - failure is an integer code (see the DREGG_SIG_ERR_* constants), never a\n\
          *     string and never a panic;\n\
          *   - secret-key output buffers are wiped on every error path.\n\
@@ -110,15 +111,17 @@ fn main() {
          int dregg_sig_shake256_32(const uint8_t *input, size_t input_len,\n\
          \x20                         uint8_t *out, size_t out_len, size_t *written);\n\n\
          /* Generate a keypair from explicit (SK.seed, SK.prf, PK.seed) components.\n\
-          * Writes 4*n secret-key bytes and 2*n public-key bytes. On any error the\n\
-          * secret-key output buffer is wiped before returning. */\n\
+          * Writes 4*n secret-key bytes and 2*n public-key bytes. On any error,\n\
+          * including a public-key buffer that is too small, the secret-key output\n\
+          * buffer is wiped before returning. */\n\
          int dregg_sig_keygen(uint32_t param,\n\
          \x20                    const uint8_t *sk_seed, size_t sk_seed_len,\n\
          \x20                    const uint8_t *sk_prf, size_t sk_prf_len,\n\
          \x20                    const uint8_t *pk_seed, size_t pk_seed_len,\n\
          \x20                    uint8_t *sk_out, size_t sk_out_len, size_t *sk_written,\n\
          \x20                    uint8_t *pk_out, size_t pk_out_len, size_t *pk_written);\n\n\
-         /* Generate a keypair from one master seed. */\n\
+         /* Generate a keypair from one master seed. On any error the secret-key\n\
+          * output buffer is wiped before returning. */\n\
          int dregg_sig_keygen_from_seed(uint32_t param,\n\
          \x20                              const uint8_t *seed, size_t seed_len,\n\
          \x20                              uint8_t *sk_out, size_t sk_out_len, size_t *sk_written,\n\

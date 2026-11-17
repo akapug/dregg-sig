@@ -3,6 +3,7 @@ package dreggsig
 import (
 	"bytes"
 	"encoding/hex"
+	"errors"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -160,5 +161,42 @@ func TestErrorsAreErrorsNotPanics(t *testing.T) {
 	}
 	if _, _, err := Keygen(999, make([]byte, 16), make([]byte, 16), make([]byte, 16)); err == nil {
 		t.Fatal("unknown parameter set was accepted")
+	}
+}
+
+func TestErrorsAreTyped(t *testing.T) {
+	if _, _, err := Keygen(Param128f, []byte("short"), make([]byte, 16), make([]byte, 16)); !errors.Is(err, ErrInvalidLength) {
+		t.Fatalf("short seed: %v, want ErrInvalidLength", err)
+	}
+	if _, err := Sign(Param128f, make([]byte, 64), []byte("m"), make([]byte, 256)); !errors.Is(err, ErrContextTooLong) {
+		t.Fatalf("long context: %v, want ErrContextTooLong", err)
+	}
+	if _, _, err := Keygen(999, make([]byte, 16), make([]byte, 16), make([]byte, 16)); !errors.Is(err, ErrInvalidParam) {
+		t.Fatalf("unknown set: %v, want ErrInvalidParam", err)
+	}
+	if err := Verify(Param128f, make([]byte, 32), []byte("m"), nil, make([]byte, 10)); !errors.Is(err, ErrInvalidLength) || errors.Is(err, ErrVerify) {
+		t.Fatalf("short signature: %v, want ErrInvalidLength and not ErrVerify", err)
+	}
+}
+
+func TestShake256MatchesTheKeccakVectors(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "tests", "kat_vectors.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all struct {
+		K struct {
+			Empty string `json:"shake256_empty_32"`
+			ABC   string `json:"shake256_abc_32"`
+		} `json:"keccak"`
+	}
+	if err := json.Unmarshal(raw, &all); err != nil {
+		t.Fatal(err)
+	}
+	if got := Shake256_32(nil); !bytes.Equal(got, mustHex(t, all.K.Empty)) {
+		t.Fatalf("shake256(\"\") = %x", got)
+	}
+	if got := Shake256_32([]byte("abc")); !bytes.Equal(got, mustHex(t, all.K.ABC)) {
+		t.Fatalf("shake256(\"abc\") = %x", got)
 	}
 }

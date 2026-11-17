@@ -2,7 +2,9 @@
 // FIPS 205 SLH-DSA surface.
 //
 // Bytes in, bytes out. Every function takes and returns []byte; there is no object graph to
-// keep in sync with the Rust side. The C ABI owns no memory for the caller: this package
+// keep in sync with the Rust side. A secret key returned here lives in the Go heap; the
+// garbage collector does not zero it, so a caller who needs that must overwrite the slice
+// itself when done. The C ABI owns no memory for the caller: this package
 // allocates the output slices and passes their pointers and lengths down.
 //
 // Build the Rust static library first:
@@ -49,6 +51,33 @@ const (
 // ErrVerify is returned by Verify when the signature does not verify.
 var ErrVerify = errors.New("dreggsig: signature did not verify")
 
+// Sentinels for the other C error codes. Every non-verify error this package returns is an
+// *Error, and errors.Is matches it against the sentinel for its code.
+var (
+	ErrNullPointer    = &Error{Code: int(C.DREGG_SIG_ERR_NULL_POINTER)}
+	ErrBufferTooSmall = &Error{Code: int(C.DREGG_SIG_ERR_BUFFER_TOO_SMALL)}
+	ErrInvalidParam   = &Error{Code: int(C.DREGG_SIG_ERR_INVALID_PARAM)}
+	ErrInvalidLength  = &Error{Code: int(C.DREGG_SIG_ERR_INVALID_LENGTH)}
+	ErrContextTooLong = &Error{Code: int(C.DREGG_SIG_ERR_CONTEXT_TOO_LONG)}
+	ErrPanic          = &Error{Code: int(C.DREGG_SIG_ERR_PANIC)}
+	ErrInternal       = &Error{Code: int(C.DREGG_SIG_ERR_INTERNAL)}
+)
+
+// Error carries a C ABI error code.
+type Error struct {
+	Code int
+}
+
+func (e *Error) Error() string {
+	return fmt.Sprintf("dreggsig: %s (code %d)", C.GoString(C.dregg_sig_strerror(C.int(e.Code))), e.Code)
+}
+
+// Is reports whether target is an *Error with the same code.
+func (e *Error) Is(target error) bool {
+	t, ok := target.(*Error)
+	return ok && t.Code == e.Code
+}
+
 // codeError turns a C error code into a Go error.
 func codeError(code C.int) error {
 	if code == C.DREGG_SIG_OK {
@@ -57,7 +86,7 @@ func codeError(code C.int) error {
 	if code == C.DREGG_SIG_ERR_VERIFY_FAILED {
 		return ErrVerify
 	}
-	return fmt.Errorf("dreggsig: %s (code %d)", C.GoString(C.dregg_sig_strerror(code)), int(code))
+	return &Error{Code: int(code)}
 }
 
 // PKBytes returns the exact public-key length for a parameter set, or 0 if unknown.

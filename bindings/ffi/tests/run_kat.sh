@@ -31,6 +31,7 @@ SK_PRF=$(field sk_prf_hex)
 PK_SEED=$(field pk_seed_hex)
 PK_HEX=$(field pk_hex)
 MSG=$(field msg_ascii)
+CTX=$(field ctx_hex)
 SIG_BYTES=$(field sig_bytes)
 SIG_DIGEST=$(field sig_shake256_32)
 SIG_HEAD=$(field sig_head_64_hex)
@@ -47,6 +48,7 @@ cc -O2 -Wall -Wextra -Werror \
     -DKAT_PK_SEED_HEX="\"$PK_SEED\"" \
     -DKAT_PK_HEX="\"$PK_HEX\"" \
     -DKAT_MSG_ASCII="\"$MSG\"" \
+    -DKAT_CTX_HEX="\"$CTX\"" \
     -DKAT_SIG_BYTES="$SIG_BYTES" \
     -DKAT_SIG_SHAKE256_32="\"$SIG_DIGEST\"" \
     -DKAT_SIG_HEAD_HEX="\"$SIG_HEAD\"" \

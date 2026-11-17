@@ -3,6 +3,11 @@
 //! Bytes in, bytes out. Every function takes and returns `bytes`; there is no object graph to
 //! keep in sync with the Rust side, and no state to leak between calls.
 //!
+//! Every copy of a secret key or seed this module makes on the Rust side is wiped when it
+//! drops. The `bytes` objects handed back to Python are immutable and live in the Python heap
+//! until collected; nothing here can wipe them, and a caller who needs that must not hold
+//! secret keys as Python `bytes`.
+//!
 //! The GIL is released for the whole of `keygen`, `keygen_from_seed` and `sign`. Those are the
 //! expensive calls (a 128f signature is tens of milliseconds of hashing), and a Python caller
 //! must not block other threads while one runs. `verify` is cheap by comparison but is released
@@ -76,8 +81,8 @@ fn keygen<'py>(
     pk_seed: &[u8],
 ) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
     let id = param_id(param)?;
-    let sk_seed = sk_seed.to_vec();
-    let sk_prf = sk_prf.to_vec();
+    let sk_seed = api::SecretBytes::copy_from(sk_seed);
+    let sk_prf = api::SecretBytes::copy_from(sk_prf);
     let pk_seed = pk_seed.to_vec();
     let (sk, pk) = py
         .detach(move || api::keygen(id, &sk_seed, &sk_prf, &pk_seed))
@@ -93,7 +98,7 @@ fn keygen_from_seed<'py>(
     seed: &[u8],
 ) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
     let id = param_id(param)?;
-    let seed = seed.to_vec();
+    let seed = api::SecretBytes::copy_from(seed);
     let (sk, pk) = py
         .detach(move || api::keygen_from_seed(id, &seed))
         .map_err(err)?;
@@ -104,7 +109,7 @@ fn keygen_from_seed<'py>(
 #[pyfunction]
 fn pk_from_sk<'py>(py: Python<'py>, param: &str, sk: &[u8]) -> PyResult<Bound<'py, PyBytes>> {
     let id = param_id(param)?;
-    let sk = sk.to_vec();
+    let sk = api::SecretBytes::copy_from(sk);
     let pk = py.detach(move || api::pk_from_sk(id, &sk)).map_err(err)?;
     Ok(PyBytes::new(py, &pk))
 }
@@ -123,7 +128,7 @@ fn sign<'py>(
     ctx: &[u8],
 ) -> PyResult<Bound<'py, PyBytes>> {
     let id = param_id(param)?;
-    let sk = sk.to_vec();
+    let sk = api::SecretBytes::copy_from(sk);
     let msg = msg.to_vec();
     let ctx = ctx.to_vec();
     let sig = py

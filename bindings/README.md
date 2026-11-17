@@ -44,7 +44,10 @@ buffer possible: the caller asks `dregg_sig_sig_bytes(param)` once and sizes the
 six values are 7,856 / 17,088 / 16,224 / 35,664 / 29,792 / 49,856 bytes.
 
 The secret key is fixed-size too, but it is *secret*: the C ABI wipes the caller's secret-key
-output buffer on every error path, and the Rust side wipes its own copy on `Drop`.
+output buffer on every error path, and every copy the Rust side makes (the parsed key, the
+serialized bytes, the Python binding's copies of seeds and keys) is wiped when it drops. What the
+foreign runtime holds is the caller's: a Go `[]byte` is not zeroed by the collector, and a Python
+`bytes` is immutable and cannot be wiped at all.
 
 ### Length-carrying types
 
@@ -111,8 +114,9 @@ Rules the ABI keeps:
   codes; `dregg_sig_strerror` returns a static string for diagnostics only;
 - **no panic crossing the boundary** — `catch_unwind` wraps every entry point, and a caught panic
   becomes `DREGG_SIG_ERR_PANIC`;
-- **secret keys zeroized** — the Rust copy on `Drop`, and the caller's output buffer on every error
-  path in `keygen` and `keygen_from_seed`.
+- **secret keys zeroized** — every Rust-side copy on drop, and the caller's output buffer on every
+  error path in `keygen` and `keygen_from_seed`, including a public-key buffer that is too small;
+- **no overlapping buffers** — an output buffer must not alias an input or another output.
 
 A short output buffer is refused with `DREGG_SIG_ERR_BUFFER_TOO_SMALL` **and** the required length
 is still written to `*written`, so a caller can retry without guessing.
@@ -135,7 +139,8 @@ cd bindings/go && go test ./...
 **The GIL is released for the whole of `keygen`, `keygen_from_seed`, `pk_from_sk`, `sign` and
 `verify`.** That is the point of the binding: a 128f signature is tens of milliseconds of hashing,
 and a Python caller must not block other threads while one runs. The test suite proves the release
-with a counter thread that must make progress during a `sign` call.
+with a spinner thread that must record progress in the middle half of a `sign` call, and a control
+test proves the same probe reads a GIL-holding call as no progress.
 
 ```sh
 sh bindings/python/tests/build.sh
@@ -205,8 +210,8 @@ speedup. No binding is anywhere near the 100x that would be a finding.
 The upstream tree also carries `crates/cred` (blind verifiable credentials, threshold ML-DSA,
 VOPRF), `crates/policy` (macaroons, PQ biscuits, transaction policy), `crates/addr` (addresses,
 intent encoding, hybrid envelopes) and `crates/hd` (hierarchical-deterministic seed ceremonies).
-Their surfaces are listed in the hand-back report rather than bound, because each carries state or
-a multi-round protocol that needs the same handle-based design the stateful signature schemes need.
+They are not bound, because each carries state or a multi-round protocol that needs the same
+handle-based design the stateful signature schemes need.
 
 ## Building
 

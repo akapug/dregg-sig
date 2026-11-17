@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	dreggsig "dregg-sig-bindings/bindings/go"
+	dreggsig "github.com/emberian/dregg-sig/bindings/go"
 )
 
 func bench(param uint32, label string, iters int) {
