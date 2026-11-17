@@ -1,0 +1,15 @@
+#!/bin/sh
+# Build the Rust static library the Go package links against.
+#
+#   sh bindings/go/build.sh
+#   cd bindings/go && go test ./...
+#
+# Run from the repository root.
+set -eu
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$ROOT"
+
+cargo build --release -p dregg-sig-ffi --lib
+cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > crates/ffi/include/dregg_sig.h
+echo "built target/release/libdregg_sig_ffi.a and crates/ffi/include/dregg_sig.h"
