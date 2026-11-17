@@ -42,14 +42,9 @@ pub const DREGG_SIG_PARAM_192F: u32 = api::PARAM_192F;
 pub const DREGG_SIG_PARAM_256S: u32 = api::PARAM_256S;
 pub const DREGG_SIG_PARAM_256F: u32 = api::PARAM_256F;
 
-/// Largest public key over all six sets.
-pub static DREGG_SIG_MAX_PK_BYTES: usize = api::MAX_PK_BYTES;
-/// Largest secret key over all six sets.
-pub static DREGG_SIG_MAX_SK_BYTES: usize = api::MAX_SK_BYTES;
-/// Largest signature over all six sets.
-pub static DREGG_SIG_MAX_SIG_BYTES: usize = api::MAX_SIG_BYTES;
-/// FIPS 205 context-string limit.
-pub static DREGG_SIG_MAX_CTX_BYTES: usize = api::MAX_CTX_BYTES;
+// The size bounds are compile-time constants in the generated header, not exported symbols:
+// a C caller sizes a buffer at compile time, and a `static` of the same name would collide
+// with the macro. `dregg_sig_pk_bytes` and friends answer the same question at run time.
 
 /// Run `f`, turning a panic into [`DREGG_SIG_ERR_PANIC`].
 fn guard<F: FnOnce() -> c_int>(f: F) -> c_int {
