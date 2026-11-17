@@ -3528,6 +3528,92 @@ fn e2e_policy_biscuit_mint_store_mints_one_token_per_id() {
 
 #[cfg(unix)]
 #[test]
+fn e2e_policy_biscuit_anchored_mint_store_refuses_a_restored_ledger() {
+    use std::os::unix::fs::DirBuilderExt;
+    let dir = Workdir::new("policy-biscuit-mint-store-anchored");
+    let anchor = dir.0.join("anchor");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&anchor)
+        .unwrap();
+    let anchor_s = anchor.to_str().unwrap();
+    // Custody state lives beside the anchor, never around it.
+    let vault = dir.0.join("vault");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&vault)
+        .unwrap();
+    let in_vault = |name: &str| vault.join(name).to_str().unwrap().to_string();
+    let auth_sk = in_vault("auth.sk");
+    let auth_pk = dir.path("auth.pk");
+    let mint_store = in_vault("mint-ledger");
+    let audience = &"12".repeat(32);
+    expect(
+        &[
+            "policy",
+            "biscuit",
+            "keygen",
+            "--secret-out",
+            &auth_sk,
+            "--public-out",
+            &auth_pk,
+            "--tree-height",
+            "2",
+            "--anchor-dir",
+            anchor_s,
+            "--allow-single-disk-anchor",
+        ],
+        0,
+    );
+    let mint = |id: &str, n: &str, create: bool| {
+        let (out, step) = (dir.path(&format!("{n}.json")), dir.path(&format!("{n}.sk")));
+        let mut args: Vec<String> = [
+            "policy",
+            "biscuit",
+            "mint",
+            "--secret",
+            &auth_sk,
+            "--audience-hex",
+            audience,
+            "--token-id-hex",
+            id,
+            "--token-out",
+            &out,
+            "--step-key-out",
+            &step,
+            "--mint-store",
+            &mint_store,
+            "--anchor-dir",
+            anchor_s,
+            "--allow-single-disk-anchor",
+        ]
+        .iter()
+        .map(|a| a.to_string())
+        .collect();
+        if create {
+            args.push("--create-mint-store".into());
+        }
+        qsag(&args.iter().map(String::as_str).collect::<Vec<_>>())
+    };
+
+    let first = &"7a".repeat(32);
+    assert_eq!(code(&mint(first, "a", true)), 0);
+    let before = std::fs::read(&mint_store).unwrap();
+    assert_eq!(code(&mint(&"7b".repeat(32), "b", false)), 0);
+    // Put the ledger back to before the second mint: the anchor is ahead, so it refuses to open.
+    std::fs::write(&mint_store, &before).unwrap();
+    let out = mint(&"7b".repeat(32), "c", false);
+    assert_eq!(code(&out), 4, "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("rollback"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!std::path::Path::new(&dir.path("c.json")).exists());
+}
+
+#[cfg(unix)]
+#[test]
 fn e2e_policy_biscuit_anchored_mint_attenuate_step_retirement_seal_and_rollback() {
     use std::os::unix::fs::DirBuilderExt;
     let dir = Workdir::new("policy-biscuit");
