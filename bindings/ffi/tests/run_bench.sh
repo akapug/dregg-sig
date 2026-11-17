@@ -11,7 +11,7 @@ cd "$ROOT"
 
 ITERS=${1:-3}
 OUT=${OUT:-target/ffi-kat}
-mkdir -p "$OUT"
+mkdir -p "$OUT" bindings/ffi/include
 
 CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/ffi/Cargo.toml --lib
 CARGO_TARGET_DIR=target cargo build --release --manifest-path bindings/ffi/Cargo.toml --bin dregg-sig-native-bench

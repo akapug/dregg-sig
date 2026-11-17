@@ -14,7 +14,7 @@ cd "$ROOT"
 
 KAT=tests/kat_vectors.json
 OUT=${OUT:-target/ffi-kat}
-mkdir -p "$OUT"
+mkdir -p "$OUT" bindings/ffi/include
 
 # Pull one string field out of the fips205_slh_dsa_shake_128f object.
 field() {
