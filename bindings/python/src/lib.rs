@@ -114,7 +114,7 @@ fn pk_from_sk<'py>(py: Python<'py>, param: &str, sk: &[u8]) -> PyResult<Bound<'p
 /// The GIL is released for the whole call: a Python caller must not block other threads
 /// while a signature is computed.
 #[pyfunction]
-#[pyo3(signature = (param, sk, msg, ctx = b""))]
+#[pyo3(signature = (param, sk, msg, ctx = &b""[..]))]
 fn sign<'py>(
     py: Python<'py>,
     param: &str,
@@ -134,7 +134,7 @@ fn sign<'py>(
 
 /// Verify a signature. Returns `True` when it verifies, `False` when it does not.
 #[pyfunction]
-#[pyo3(signature = (param, pk, msg, sig, ctx = b""))]
+#[pyo3(signature = (param, pk, msg, sig, ctx = &b""[..]))]
 fn verify(
     py: Python<'_>,
     param: &str,
