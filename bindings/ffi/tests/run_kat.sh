@@ -4,12 +4,12 @@
 # The expected bytes are read out of `tests/kat_vectors.json` here and passed to the C
 # program as compile-time defines, so the C test cannot carry its own copy of the answer.
 #
-#   sh crates/ffi/tests/run_kat.sh
+#   sh bindings/ffi/tests/run_kat.sh
 #
 # Run from the repository root.
 set -eu
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
 KAT=tests/kat_vectors.json
@@ -37,10 +37,10 @@ SIG_HEAD=$(field sig_head_64_hex)
 SIG_TAIL=$(field sig_tail_64_hex)
 
 cargo build --release -p dregg-sig-ffi --lib
-cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > crates/ffi/include/dregg_sig.h
+cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > bindings/ffi/include/dregg_sig.h
 
 cc -O2 -Wall -Wextra -Werror \
-    -I crates/ffi/include \
+    -I bindings/ffi/include \
     -DDREGG_SIG_STATIC=1 \
     -DKAT_SK_SEED_HEX="\"$SK_SEED\"" \
     -DKAT_SK_PRF_HEX="\"$SK_PRF\"" \
@@ -51,7 +51,7 @@ cc -O2 -Wall -Wextra -Werror \
     -DKAT_SIG_SHAKE256_32="\"$SIG_DIGEST\"" \
     -DKAT_SIG_HEAD_HEX="\"$SIG_HEAD\"" \
     -DKAT_SIG_TAIL_HEX="\"$SIG_TAIL\"" \
-    crates/ffi/tests/kat.c \
+    bindings/ffi/tests/kat.c \
     target/release/libdregg_sig_ffi.a \
     -lpthread -ldl -lm \
     -o "$OUT/kat"

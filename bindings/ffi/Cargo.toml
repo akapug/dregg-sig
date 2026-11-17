@@ -14,7 +14,7 @@ name = "dregg_sig_ffi"
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
-dregg-sig-core = { path = "../core", default-features = false, features = ["std"] }
+dregg-sig-core = { path = "../../crates/core", default-features = false, features = ["std"] }
 
 [[bin]]
 name = "dregg-sig-header"

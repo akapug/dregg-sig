@@ -1,12 +1,12 @@
 #!/bin/sh
 # Build the C ABI timing program and run it beside the native baseline.
 #
-#   sh crates/ffi/tests/run_bench.sh [iterations]
+#   sh bindings/ffi/tests/run_bench.sh [iterations]
 #
 # Run from the repository root.
 set -eu
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
 ITERS=${1:-3}
@@ -16,7 +16,7 @@ mkdir -p "$OUT"
 cargo build --release -p dregg-sig-ffi --lib
 cargo build --release -p dregg-sig-ffi --bin dregg-sig-native-bench
 
-cc -O2 -Wall -Wextra -Werror -I crates/ffi/include crates/ffi/tests/bench.c \
+cc -O2 -Wall -Wextra -Werror -I bindings/ffi/include bindings/ffi/tests/bench.c \
     target/release/libdregg_sig_ffi.a -lpthread -ldl -lm -o "$OUT/bench"
 
 echo "# native baseline"

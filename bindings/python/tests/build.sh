@@ -1,13 +1,13 @@
 #!/bin/sh
 # Build the Python extension and put it where pytest can import it.
 #
-#   sh crates/python/tests/build.sh
-#   PYTHONPATH=target/python python3 -m pytest crates/python/tests -q
+#   sh bindings/python/tests/build.sh
+#   PYTHONPATH=target/python python3 -m pytest bindings/python/tests -q
 #
 # Run from the repository root. No maturin: the cdylib is copied to the abi3 name directly.
 set -eu
 
-ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
 OUT=${OUT:-target/python}

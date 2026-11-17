@@ -11,5 +11,5 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
 cargo build --release -p dregg-sig-ffi --lib
-cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > crates/ffi/include/dregg_sig.h
-echo "built target/release/libdregg_sig_ffi.a and crates/ffi/include/dregg_sig.h"
+cargo run --release -q -p dregg-sig-ffi --bin dregg-sig-header > bindings/ffi/include/dregg_sig.h
+echo "built target/release/libdregg_sig_ffi.a and bindings/ffi/include/dregg_sig.h"

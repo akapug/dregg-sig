@@ -13,7 +13,7 @@
 package dreggsig
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../../crates/ffi/include
+#cgo CFLAGS: -I${SRCDIR}/../../bindings/ffi/include
 #cgo LDFLAGS: -L${SRCDIR}/../../target/release -ldregg_sig_ffi -lpthread -ldl -lm
 #include <stdlib.h>
 #include "dregg_sig.h"

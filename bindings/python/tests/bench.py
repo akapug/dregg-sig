@@ -2,7 +2,7 @@
 
     python <op> <param> <milliseconds> <iterations>
 
-Run with `PYTHONPATH=target/python python3 crates/python/tests/bench.py [iterations]`.
+Run with `PYTHONPATH=target/python python3 bindings/python/tests/bench.py [iterations]`.
 """
 
 import sys

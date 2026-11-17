@@ -3,9 +3,9 @@
 The expected bytes are read from the repository's own `tests/kat_vectors.json`, so the test
 cannot carry its own copy of the answer. Run with:
 
-    python3 -m pytest crates/python/tests -q
+    python3 -m pytest bindings/python/tests -q
 
-after `sh crates/python/tests/build.sh` has put the extension on `PYTHONPATH`.
+after `sh bindings/python/tests/build.sh` has put the extension on `PYTHONPATH`.
 """
 
 import json
