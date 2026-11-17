@@ -10,6 +10,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dregg-sig-addr"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-verified",
+]
+
+[[package]]
 name = "dregg-sig-agg"
 version = "0.1.0"
 dependencies = [
@@ -26,11 +34,42 @@ name = "dregg-sig-asm"
 version = "0.1.0"
 
 [[package]]
+name = "dregg-sig-cli"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-agg",
+ "dregg-sig-asm",
+ "dregg-sig-core",
+ "dregg-sig-cred",
+ "dregg-sig-fts",
+ "dregg-sig-hd",
+ "dregg-sig-migrate",
+ "dregg-sig-policy",
+ "dregg-sig-quorum",
+]
+
+[[package]]
 name = "dregg-sig-core"
 version = "0.1.0"
 dependencies = [
  "dregg-sig-accel",
+ "dregg-sig-addr",
  "dregg-sig-asm",
+ "dregg-sig-policy",
+ "dregg-sig-verified",
+]
+
+[[package]]
+name = "dregg-sig-cred"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-core",
+ "dregg-sig-policy",
  "dregg-sig-verified",
 ]
 
@@ -41,6 +80,38 @@ dependencies = [
  "dregg-sig-accel",
  "dregg-sig-asm",
  "dregg-sig-core",
+ "dregg-sig-verified",
+]
+
+[[package]]
+name = "dregg-sig-hd"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-core",
+ "dregg-sig-verified",
+]
+
+[[package]]
+name = "dregg-sig-migrate"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-core",
+]
+
+[[package]]
+name = "dregg-sig-policy"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-fts",
  "dregg-sig-verified",
 ]
 

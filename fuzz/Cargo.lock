@@ -98,6 +98,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "dregg-sig-addr"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-verified",
+]
+
+[[package]]
 name = "dregg-sig-agg"
 version = "0.1.0"
 dependencies = [
@@ -120,6 +128,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dregg-sig-cred"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-core",
+ "dregg-sig-policy",
+ "dregg-sig-verified",
+]
+
+[[package]]
 name = "dregg-sig-fts"
 version = "0.1.0"
 dependencies = [
@@ -135,10 +155,13 @@ version = "0.0.0"
 dependencies = [
  "arbitrary",
  "dregg-sig-accel",
+ "dregg-sig-addr",
  "dregg-sig-agg",
  "dregg-sig-asm",
  "dregg-sig-core",
+ "dregg-sig-cred",
  "dregg-sig-fts",
+ "dregg-sig-policy",
  "dregg-sig-quorum",
  "ghash",
  "libfuzzer-sys",
@@ -147,6 +170,17 @@ dependencies = [
  "sha2",
  "sha3",
  "tiny-keccak",
+]
+
+[[package]]
+name = "dregg-sig-policy"
+version = "0.1.0"
+dependencies = [
+ "dregg-sig-accel",
+ "dregg-sig-addr",
+ "dregg-sig-asm",
+ "dregg-sig-fts",
+ "dregg-sig-verified",
 ]
 
 [[package]]

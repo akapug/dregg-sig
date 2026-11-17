@@ -902,7 +902,7 @@ pub trait StatefulEpochLatch {
 
 /// `no_std` monotonic epoch latch with bound `(epoch, mu)` crash-retry verification (`[P0-04]`).
 /// Intentionally `!Clone` so epoch latches can never be forked into two reusable cursors.
-/// For persistent disk deployments (`std`), use `FsWalEpochLatch` in `qsag-cli` / `dkg.rs` which
+/// For persistent disk deployments (`std`), use `FsWalEpochLatch` in `dregg-sig-cli` / `dkg.rs` which
 /// wraps this state machine with `fsync`-backed atomic WAL records.
 #[derive(Debug, PartialEq, Eq)]
 pub struct MonotonicEpochLatch {

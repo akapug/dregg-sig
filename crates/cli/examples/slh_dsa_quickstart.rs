@@ -2,7 +2,7 @@
 //! shares (`dregg-sig-core`).
 //!
 //! ```bash
-//! cargo run --release -p dregg-sig-core --features std --example slh_dsa_quickstart
+//! cargo run --release -p dregg-sig-cli --example slh_dsa_quickstart
 //! ```
 //!
 //! 1. Key generation, hedged and deterministic signing, verification, and the context string,

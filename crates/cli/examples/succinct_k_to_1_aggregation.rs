@@ -1,7 +1,7 @@
 //! Succinct K-to-1 signature aggregation and 2-to-1 merging (`dregg-sig-agg`).
 //!
 //! ```bash
-//! cargo run --release -p dregg-sig-agg --example succinct_k_to_1_aggregation
+//! cargo run --release -p dregg-sig-cli --example succinct_k_to_1_aggregation
 //! ```
 //!
 //! 1. Eight validators enroll a durable epoch write-ahead log and sign one block header in two
